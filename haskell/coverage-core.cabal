@@ -3,7 +3,7 @@ name: coverage-core
 version: 0.1.0.0
 synopsis: Multi-drone coverage partitioning and planning core
 category: Robotics
-license: MIT
+license: LicenseRef-MITNC-1.0
 license-file: ../LICENSE
 maintainer: coverage@example.com
 build-type: Simple

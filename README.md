@@ -146,3 +146,8 @@ to the directory holding `coverage-partitioner` and `coverage-planner`.
 - `.github/workflows/` – Haskell, Python and end-to-end pipeline CI.
 
 See [docs/overview.md](docs/overview.md) for the algorithms, [docs/ROADMAP.md](docs/ROADMAP.md) for what is planned next, [docs/PRODUCT.md](docs/PRODUCT.md) for the commercial product slice, and [CONTRIBUTING.md](CONTRIBUTING.md) for the development workflow.
+
+## License
+
+Original work is covered by the [MIT + NO CLAUDE License (MITNC-1.0)](LICENSE).
+External datasets and third-party software retain their own terms.

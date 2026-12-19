@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=67.0"]
+requires = ["setuptools>=77.0.3"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -8,7 +8,8 @@ version = "0.5.18"
 description = "Experimental multi-drone coverage planner — free, donation-funded, fly at your own risk"
 readme = "README.md"
 authors = [{name = "Maurizio Morri", email = "maurizio.morri@protonmail.com"}]
-license = {text = "MIT"}
+license = "LicenseRef-MITNC-1.0"
+license-files = ["LICENSE"]
 requires-python = ">=3.11"
 dependencies = [
   "numpy>=1.26",

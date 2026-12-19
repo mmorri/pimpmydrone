@@ -13,7 +13,7 @@ COPY --from=ghcr.io/astral-sh/uv:latest /uv /usr/local/bin/uv
 WORKDIR /app
 
 COPY haskell/bin/coverage-partitioner haskell/bin/coverage-planner /app/haskell/bin/
-COPY python/pyproject.toml python/README.md python/uv.lock /app/python/
+COPY python/pyproject.toml python/LICENSE python/README.md python/uv.lock /app/python/
 COPY python/src /app/python/src
 COPY website /app/website
 COPY examples /app/examples
