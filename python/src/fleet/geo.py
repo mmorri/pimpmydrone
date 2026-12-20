@@ -51,14 +51,20 @@ class GeoTransform:
     def _metres_of(self, lon: float, lat: float) -> tuple[float, float]:
         world_east = (lon - self.origin_lon) * self.metres_per_deg_lon
         world_north = (lat - self.origin_lat) * _METRES_PER_DEG_LAT
-        det = self.axis_x_east * self.axis_y_north - self.axis_x_north * self.axis_y_east
+        det = (
+            self.axis_x_east * self.axis_y_north - self.axis_x_north * self.axis_y_east
+        )
         det = det if abs(det) > 1e-12 else 1.0
         east_m = (world_east * self.axis_y_north - world_north * self.axis_y_east) / det
-        north_m = (self.axis_x_east * world_north - self.axis_x_north * world_east) / det
+        north_m = (
+            self.axis_x_east * world_north - self.axis_x_north * world_east
+        ) / det
         return east_m, north_m
 
     def cell_to_lonlat(self, x: int, y: int) -> tuple[float, float]:
-        return self._lonlat_of((x + 0.5) * self.cell_size_m, (y + 0.5) * self.cell_size_m)
+        return self._lonlat_of(
+            (x + 0.5) * self.cell_size_m, (y + 0.5) * self.cell_size_m
+        )
 
     def lonlat_to_cell(self, lon: float, lat: float) -> tuple[int, int]:
         east_m, north_m = self._metres_of(lon, lat)
@@ -231,7 +237,10 @@ def rasterize_site(
     long_axis_deg = 0.0
     if align == "long-axis":
         lon0, lat0, axes, long_axis_deg = _long_axis_frame(site, m_per_lon)
-        projected = [_project_metres(lon, lat, lon0, lat0, m_per_lon, axes) for lon, lat in site.exterior.coords]
+        projected = [
+            _project_metres(lon, lat, lon0, lat0, m_per_lon, axes)
+            for lon, lat in site.exterior.coords
+        ]
         min_gx = min(p[0] for p in projected)
         max_gx = max(p[0] for p in projected)
         min_gy = min(p[1] for p in projected)

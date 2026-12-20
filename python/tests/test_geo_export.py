@@ -7,7 +7,6 @@ from pathlib import Path
 from fleet.export_mission import export_all, simplify_grid_path
 from fleet.geo import GeoTransform, write_site_workspace
 
-
 SOLAR = (
     Path(__file__).resolve().parents[2] / "examples" / "sites" / "solar_farm.geojson"
 )

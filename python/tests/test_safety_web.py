@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-import zipfile
-from io import BytesIO
 from pathlib import Path
 
 from fastapi.testclient import TestClient
@@ -228,7 +226,7 @@ def test_api_lists_dwr_fields_by_county_and_crop() -> None:
     assert client.get("/api/fields/csb_1999_1").status_code == 404
 
 
-def test_api_plans_a_ranch_per_field() -> None:
+def test_api_rejects_invalid_ranch_requests() -> None:
     client = TestClient(create_app())
     refused = client.post(
         "/api/plan-ranch",
@@ -248,31 +246,6 @@ def test_api_plans_a_ranch_per_field() -> None:
         json={"field_ids": ["dwr_2023_1"], "accepted_disclaimer": True},
     )
     assert unknown.status_code == 404
-    res = client.post(
-        "/api/plan-ranch",
-        json={
-            "field_ids": ["dwr_2023_1020339", "csb_2024_271724010507790"],
-            "accepted_disclaimer": True,
-        },
-    )
-    assert res.status_code == 200, res.text
-    body = res.json()
-    assert body["ok"] is True
-    assert body["field_count"] == 2
-    folders = {row["folder"] for row in body["fields"]}
-    styles = {row["folder"]: row["flight_style"] for row in body["fields"]}
-    assert styles["california/almonds/dwr_2023_1020339"] == "orchard"
-    assert styles["minnesota/corn/csb_2024_271724010507790"] == "open-field"
-    assert "california/almonds/dwr_2023_1020339" in folders
-    assert "minnesota/corn/csb_2024_271724010507790" in folders
-    assert all(row["coverage_pct"] == 100 for row in body["fields"])
-    bundle = client.get(body["bundle_url"])
-    assert bundle.status_code == 200
-    archive = zipfile.ZipFile(BytesIO(bundle.content))
-    names = archive.namelist()
-    assert any(name.endswith("california/almonds/dwr_2023_1020339/missions/SAFETY_REPORT.md") or "california/almonds/dwr_2023_1020339/" in name for name in names)
-    assert any("minnesota/corn/csb_2024_271724010507790/" in name for name in names)
-    assert any(name.endswith("ranch.json") for name in names)
 
 
 def test_api_rejects_unknown_schedule_mode() -> None:

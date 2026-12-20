@@ -806,12 +806,12 @@ def _run_ranch(
                     "state": state,
                     "crop": crop,
                     "county": meta.get("county"),
-                "folder": folder,
-                "flight_style": style["style"],
-                "flight_reason": style["reason"],
-                "ok": False,
-                "error": str(exc),
-            }
+                    "folder": folder,
+                    "flight_style": style["style"],
+                    "flight_reason": style["reason"],
+                    "ok": False,
+                    "error": str(exc),
+                }
             )
             continue
         metrics = result.metrics
@@ -951,7 +951,9 @@ def _run_job(
         "schedule_mode": schedule_mode,
         "flight_style": style["style"],
         "flight_reason": style["reason"],
-        "osm_buildings": None if osm_report is None else osm_report.get("buildings_added"),
+        "osm_buildings": (
+            None if osm_report is None else osm_report.get("buildings_added")
+        ),
         "osm_ok": None if osm_report is None else osm_report.get("ok"),
         "makespan": metrics["makespan"],
         "drones": metrics["drones"]["used"],

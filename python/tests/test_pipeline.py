@@ -1,13 +1,17 @@
 """End-to-end run through the Haskell binaries (skipped when they are absent)."""
 
+import zipfile
+from io import BytesIO
 from pathlib import Path
 
 import pytest
+from fastapi.testclient import TestClient
 
 from fleet import cli, io
 from fleet.generate_map import GeneratorConfig, write_workspace
 from fleet.optimize import optimize_families_to_file, optimize_file
 from fleet.simulate import simulate
+from fleet.webapp import create_app
 
 BINARIES = [
     cli.HASKELL_BIN / "coverage-partitioner",
@@ -106,3 +110,36 @@ def test_pipeline_with_two_depots(tmp_path: Path) -> None:
     optimize_file(tours_path, optimized, max_drones=config.max_drones, time_limit=5)
     result = simulate(map_path, params_path, optimized, tmp_path / "metrics.json")
     assert result.ok, result.problems
+
+
+def test_api_plans_a_ranch_per_field() -> None:
+    client = TestClient(create_app())
+    res = client.post(
+        "/api/plan-ranch",
+        json={
+            "field_ids": ["dwr_2023_1020339", "csb_2024_271724010507790"],
+            "accepted_disclaimer": True,
+        },
+    )
+    assert res.status_code == 200, res.text
+    body = res.json()
+    assert body["ok"] is True
+    assert body["field_count"] == 2
+    folders = {row["folder"] for row in body["fields"]}
+    styles = {row["folder"]: row["flight_style"] for row in body["fields"]}
+    assert styles["california/almonds/dwr_2023_1020339"] == "orchard"
+    assert styles["minnesota/corn/csb_2024_271724010507790"] == "open-field"
+    assert "california/almonds/dwr_2023_1020339" in folders
+    assert "minnesota/corn/csb_2024_271724010507790" in folders
+    assert all(row["coverage_pct"] == 100 for row in body["fields"])
+    bundle = client.get(body["bundle_url"])
+    assert bundle.status_code == 200
+    archive = zipfile.ZipFile(BytesIO(bundle.content))
+    names = archive.namelist()
+    assert any(
+        name.endswith("california/almonds/dwr_2023_1020339/missions/SAFETY_REPORT.md")
+        or "california/almonds/dwr_2023_1020339/" in name
+        for name in names
+    )
+    assert any("minnesota/corn/csb_2024_271724010507790/" in name for name in names)
+    assert any(name.endswith("ranch.json") for name in names)

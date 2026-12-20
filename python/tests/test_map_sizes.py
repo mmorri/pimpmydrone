@@ -52,4 +52,3 @@ def test_write_workspace_outputs(tmp_path: Path) -> None:
     assert m["width"] == 100 and m["height"] == 100
     assert p["max_drones"] >= 1
     assert "params" not in m
-
